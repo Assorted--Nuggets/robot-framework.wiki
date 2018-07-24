@@ -1,0 +1,12 @@
+# Introduction to the SCC Architecture 
+This project is created under the assumption that all implementations of it run under what I call the "SCC" architecture. SCC stands for "Subsystem Controller Command," and it is the guiding principle for this library's design. 
+## Definitions
+* Subsystem - The object that is controlled by its respective Controller
+* Controller - A proxy between a Subsystem and its Commands, routes signals from Commands to their targets components
+* Command - A user defined process that the Subsystem should follow
+## The Signal Pipeline
+When a Command issues a signal to the a Subsystem, the Subsystem delegates the processing of that signal to its currently selected Controller, the Controller then processes the signal and manipulates its target based on the signal it receives. 
+## Why SCC?
+Decoupling the processing of the signal from the Subsystem makes it easy to interchange Subsystems without breaking their Commands, provided they support the same signal protocol. Furthermore, it becomes easy to interchange control methods without modifying code in the actual Subsystem, which should only be responsible for managing their components. For example, if a user wanted to use a PID controller on a subsystem with angles calculated from sonar sensors for input, but then decided to use an actual gyroscope later on, with different PIDF gains, different methods of filtering data, etc, it would be simple to just add the gyroscope sensor, use the existing angle controller, and just modify the PID gains for the new sensor. Without an SCC architecture, it would be necessary to create new methods for processing sensors, feeding data into the PID controller, using PID data from the controller, etc, to the point where the Subsystem becomes polluted with logic that should be elsewhere.
+## Unit Testing
+In addition to the improved control flow, SCC allows for developers to create unit tests for their logic without requiring a physical robot to run them on. The added layer of abstraction in this library decouples controllers and their targets from WPI Libraries, allowing for mock objects to be created using the same controllers used in operation. This allows for teams to write a testable, working codebase before their robot is even constructed, making debugging easier and streamlining the development process. 
